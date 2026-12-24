@@ -22,12 +22,15 @@
     .topbar-inner { max-width: 1100px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 60px; }
     .topbar-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
     .topbar-logo img { height: 28px; display: block; }
-    .topbar-logo-text { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
-    .topbar-logo-text span { background: linear-gradient(135deg, #c8922a, #e8c84a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .program-nav { display: flex; gap: 4px; align-items: center; }
     .program-nav a { text-decoration: none; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 16px; border-radius: 6px; color: rgba(255,255,255,0.45); transition: all 0.18s; border: 1px solid transparent; }
     .program-nav a:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.07); }
     .program-nav a.active { color: #fff; background: var(--accent); border-color: var(--accent-dark); }
+    .menu-toggle { display: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; align-items: center; justify-content: center; background: none; border: 0; border-radius: 8px; color: #fff; cursor: pointer; }
+    .menu-toggle:focus-visible { outline: 2px solid var(--accent-mid); outline-offset: -2px; }
+    .menu-toggle svg { width: 26px; height: 26px; display: block; }
+    .menu-toggle .icon-close, .menu-toggle[aria-expanded="true"] .icon-open { display: none; }
+    .menu-toggle[aria-expanded="true"] .icon-close { display: block; }
 
     /* Hero */
     .hero { background: linear-gradient(160deg, #0a1628 0%, #0d2347 45%, #1a3d6e 100%); color: #fff; padding: 80px 32px 72px; text-align: center; position: relative; overflow: hidden; }
@@ -122,10 +125,20 @@
     footer a { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; }
 
     @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .topbar-logo img { height: 21px; }
+      .menu-toggle { display: flex; }
+      .program-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 20px 16px; background: var(--navy); border-top: 1px solid rgba(255,255,255,0.08); box-shadow: 0 12px 24px rgba(0,0,0,0.35); }
+      .program-nav.open { display: flex; }
+      .program-nav a { font-size: 13px; padding: 14px 16px; color: rgba(255,255,255,0.8); }
+      .tier-strip-inner { padding: 0; }
+      .tier-item { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 4px; text-align: center; }
+      .tier-info .tier-name { font-size: 10px; letter-spacing: 0.04em; }
+      .tier-info .tier-price { font-size: 11px; margin-top: 2px; }
+    }
     @media (max-width: 600px) {
       .topbar-inner { padding: 0 20px; } .hero { padding: 60px 20px 52px; }
-      .tier-strip-inner { padding: 0; overflow-x: auto; } .tier-item { padding: 12px 14px; min-width: 110px; }
-      .program-nav { display: none; } .grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
       main { padding: 40px 20px 60px; } .modal-card { padding: 24px; }
     }
   </style>
@@ -135,9 +148,13 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="topbar-logo" href="https://www.homevu.com">
-      <span class="topbar-logo-text">home<span>vu</span></span>
+      <img src="homevu-logo-white.svg" alt="Homevu" />
     </a>
-    <div class="program-nav">
+    <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="program-nav">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="program-nav" id="program-nav">
       <a href="silver.html">Silver</a>
       <a href="gold.html" class="active">Gold</a>
       <a href="platinum.html">Platinum</a>
@@ -641,6 +658,22 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
   }
   resize(); init(); animate();
   window.addEventListener('resize', function() { resize(); init(); });
+})();
+</script>
+<script>
+// Mobile menu
+(function() {
+  var toggle = document.querySelector('.menu-toggle');
+  var nav = document.getElementById('program-nav');
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+  }
+  toggle.addEventListener('click', function() { setOpen(!nav.classList.contains('open')); });
+  document.addEventListener('click', function(e) { if (!e.target.closest('.topbar')) setOpen(false); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); }
+  });
 })();
 </script>
 </body>
